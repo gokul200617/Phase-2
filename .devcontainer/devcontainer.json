@@ -1,0 +1,15 @@
+{
+  "name": "Department Timetable (demo)",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "remoteEnv": {
+    "DJANGO_DEBUG": "1",
+    "DJANGO_ALLOWED_HOSTS": ".app.github.dev,localhost,127.0.0.1",
+    "DJANGO_CSRF_TRUSTED_ORIGINS": "https://*.app.github.dev"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Timetable app", "onAutoForward": "openBrowser" }
+  }
+}

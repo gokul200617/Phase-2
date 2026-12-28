@@ -116,3 +116,11 @@ as fixed. It has not been run on the real workbooks; the demo database contains 
   them with room bookings and fixed events, or model them as one semester record.
 - **Deployment**: PostgreSQL verification, HTTPS, a production WSGI server, a supervised worker process, backups,
   and SSO/password policy. None of this has been done.
+
+## Hosted test environment (GitHub Codespaces)
+GitHub Pages cannot run Django, so testing in the cloud uses a Codespace (private to your GitHub account):
+1. On the repo page: **Code → Codespaces → Create codespace on main**.
+2. Wait for setup (installs packages, migrates, seeds the **synthetic** demo data, starts the server and worker).
+3. Open the **Ports** tab and open port **8000** (keep visibility *Private*).
+4. Sign in as `demo_admin` or `demo_t01` with password `demo-pass-2026`.
+Do not put real faculty data in a Codespace. Config lives in `.devcontainer/`. This setup has not yet been run on GitHub.
