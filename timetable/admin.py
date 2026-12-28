@@ -131,6 +131,18 @@ class RequirementAdmin(ApprovalStampMixin, admin.ModelAdmin):
     search_fields = ("course__code", "course__title")
     readonly_fields = ("approved_by", "approved_at")
     filter_horizontal = ("required_equipment", "allowed_rooms")
+    list_per_page = 40
+    fieldsets = (
+        ("What is taught", {"fields": ("semester", "course", "kind"),
+                            "description": "The official course component this requirement covers."}),
+        ("Who attends (choose exactly one)", {"fields": ("section", "batch", "elective_group")}),
+        ("Official weekly demand", {"fields": ("sessions_per_week", "minutes_per_session", "staff_count"),
+                                    "description": "Exact counts the timetable must deliver. Teachers cannot change these."}),
+        ("Room needs", {"fields": ("room_kind", "required_equipment", "allowed_rooms")}),
+        ("Scheduling preferences", {"fields": ("priority", "preferred_band", "continuity")}),
+        ("Approval", {"fields": ("approved", "approved_by", "approved_at"),
+                      "description": "Only approved requirements are used for generation."}),
+    )
     inlines = [StaffingInline, PinInline]
     actions = ["approve_selected", "unapprove_selected"]
 
@@ -162,6 +174,15 @@ class PolicyAdmin(ApprovalStampMixin, admin.ModelAdmin):
     list_filter = ("semester", "approved")
     readonly_fields = ("approved_by", "approved_at")
     actions = ["approve_selected", "unapprove_selected"]
+    fieldsets = (
+        (None, {"fields": ("semester", "faculty", "source_note")}),
+        ("Weekly limits (minutes)", {"fields": ("min_minutes", "max_minutes", "exact_minutes"),
+                                     "description": "An exact target is a hard equality; leave empty if the policy has none."}),
+        ("Per-type caps (minutes, optional)", {"fields": ("theory_max_minutes", "lab_max_minutes", "tutorial_max_minutes")}),
+        ("Daily / consecutive limits (minutes, optional)", {"fields": ("daily_max_minutes", "max_consecutive_minutes")}),
+        ("Other commitments", {"fields": ("other_commitment_minutes",)}),
+        ("Approval", {"fields": ("approved", "approved_by", "approved_at")}),
+    )
 
 
 @admin.register(m.GenerationRun)

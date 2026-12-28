@@ -6,3 +6,4 @@ db.sqlite3
 
 # Historical workbooks contain real faculty data - keep local
 *.xlsx
+db.sqlite3.bak

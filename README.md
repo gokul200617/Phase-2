@@ -124,3 +124,6 @@ GitHub Pages cannot run Django, so testing in the cloud uses a Codespace (privat
 3. Open the **Ports** tab and open port **8000** (keep visibility *Private*).
 4. Sign in as `demo_admin` or `demo_t01` with password `demo-pass-2026`.
 Do not put real faculty data in a Codespace. Config lives in `.devcontainer/`. This setup has not yet been run on GitHub.
+
+## Creating a real timetable
+See **[TIMETABLE_GUIDE.md](TIMETABLE_GUIDE.md)** for the full step-by-step guide from an empty system to a published semester timetable. `seed_demo` can reload synthetic demo data at any time.

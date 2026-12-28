@@ -1,16 +1,4 @@
 {% extends "admin/base.html" %}
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Timetable Setup{% endblock %}
-{% block extrastyle %}{{ block.super }}<style>
-:root,html[data-theme="light"]{--primary:#2563eb;--secondary:#1d4ed8;--accent:#c7d2fe;--primary-fg:#fff;--header-color:#e0e7ff;--header-branding-color:#fff;--header-bg:linear-gradient(90deg,#2563eb,#3b82f6 50%,#4f46e5);
- --breadcrumbs-bg:#eff6ff;--breadcrumbs-fg:#475569;--breadcrumbs-link-fg:#1d4ed8;--link-fg:#1677ff;--link-hover-color:#1d4ed8;--link-selected-fg:#1d4ed8;
- --button-bg:#2563eb;--button-hover-bg:#1d4ed8;--default-button-bg:#4f46e5;--default-button-hover-bg:#4338ca;--selected-row:#eff6ff;--body-bg:#f8fafc;
- --font-family-primary:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-#header{background:var(--header-bg);padding:14px 28px}#branding h1{font-weight:700}
-div.breadcrumbs{color:#475569;border-bottom:1px solid #e2e8f0}div.breadcrumbs a{color:#1d4ed8}
-.module{border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;background:#fff}.module h2,.module caption{background:#eff6ff;color:#1e293b;font-weight:700}
-.button,input[type=submit],input[type=button],.submit-row input,a.button{border-radius:10px!important}
-#content{padding:24px 28px}
-</style>{% endblock %}
-{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px"><span style="display:inline-flex;width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.2);align-items:center;justify-content:center;font-weight:800">DT</span>Timetable Setup</a></div>{% endblock %}
-{% block userlinks %}<a href="/manage/">← Back to dashboard</a> / {{ block.super }}{% endblock %}
+{% block branding %}{% endblock %}
 {% block nav-global %}{% endblock %}

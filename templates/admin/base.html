@@ -1,0 +1,60 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="{% block stylesheet %}{% static "admin/css/base.css" %}{% endblock %}">
+<link rel="stylesheet" href="{% static 'timetable/app.css' %}">
+{% block extrastyle %}{% endblock %}
+{% block extrahead %}{% endblock %}
+<link rel="stylesheet" href="{% static 'timetable/admin.css' %}">
+{% block responsive %}<meta name="viewport" content="width=device-width, initial-scale=1.0">{% endblock %}
+{% block blockbots %}<meta name="robots" content="NONE,NOARCHIVE">{% endblock %}
+</head>
+<body class="admin-skin {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}" data-admin-utc-offset="{% now "Z" %}">
+<a href="#content-start" class="skip">Skip to main content</a>
+{% if not is_popup and user.is_authenticated %}
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="brand"><div class="brand-mark">DT</div><div><div class="brand-title">Department Timetable</div><div class="brand-sub">Scheduling &amp; workload portal</div></div></div>
+  <nav class="nav">
+    {% for item in nav_items %}
+      {% if item.section %}<div class="nav-label">{{ item.section }}</div>
+      {% else %}<a class="nav-item{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+        <span class="lbl"><span class="ico">{% include "timetable/_icon.html" with name=item.icon %}</span>{{ item.title }}</span>
+        <span class="chev">{% include "timetable/_icon.html" with name="chev" size=16 %}</span></a>{% endif %}
+    {% endfor %}
+  </nav>
+  <div class="side-foot">
+    <div class="profile-card">
+      <div class="profile"><div class="avatar">{{ initials }}</div><div style="min-width:0"><h3>{{ display_name }}</h3><p>{{ role_label }}</p></div></div>
+      <div class="divider"></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">{% include "timetable/_icon.html" with name="logout" size=17 %}Logout</button></form>
+    </div>
+    <p class="ver">Admin Portal<span>Version 1.0.0</span></p>
+  </div>
+</aside>
+<div class="backdrop" onclick="document.body.classList.remove('nav-open')"></div>
+<div class="shell">
+  <header class="topbar">
+    <button class="menu-btn" type="button" aria-label="Open navigation menu" aria-controls="sidebar" onclick="document.body.classList.toggle('nav-open')">{% include "timetable/_icon.html" with name="menu" size=22 %}</button>
+    <div class="crumb"><div class="t">Setup · master data</div>
+      <nav aria-label="Breadcrumbs" class="s">{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a>{% if title %} &rsaquo; {{ title }}{% endif %}</div>{% endblock %}</nav></div>
+    <span class="chip hide-sm">{% include "timetable/_icon.html" with name="calendar" size=16 %}{% now "D, d M Y" %}</span>
+    <span class="chip hide-sm"><span class="dot"></span>{{ user.username }}</span>
+  </header>
+{% endif %}
+<main id="content-start" class="content{% if is_popup or not user.is_authenticated %} popup-content{% endif %}" tabindex="-1">
+    {% block messages %}{% if messages %}<ul class="messagelist">{% for message in messages %}<li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message|capfirst }}</li>{% endfor %}</ul>{% endif %}{% endblock messages %}
+    <div id="content" class="{% block coltype %}colM{% endblock %}">
+      {% block pretitle %}{% endblock %}
+      {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+      {% block content_subtitle %}{% if subtitle %}<h2 class="subtitle">{{ subtitle }}</h2>{% endif %}{% endblock %}
+      {% block content %}{% block object-tools %}{% endblock %}{{ content }}{% endblock %}
+      {% block sidebar %}{% endblock %}
+      <br class="clear">
+    </div>
+  </main>
+{% if not is_popup and user.is_authenticated %}</div>{% endif %}
+{% block extrabody %}{% endblock extrabody %}
+</body>
+</html>
