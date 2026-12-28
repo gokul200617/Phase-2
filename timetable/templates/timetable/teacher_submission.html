@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load tt %}{% block title %}Submission {{ semester.code }}{% endblock %}{% block content %}
+<h1>Teaching submission — {{ semester.code }}</h1><p><a href="{% url 'teacher_dashboard' %}">← My submissions</a></p>
+<div class="card kv"><span>Official faculty ID</span><strong>{{ faculty.faculty_id }}</strong><span>Name</span><span>{{ faculty.name }}</span>
+<span>Status</span><span class="badge b-{{ sub.status }}">{{ sub.get_status_display }}</span>
+{% if sub.status == "RETURNED" %}<span>Returned with reason</span><strong class="warn">{{ sub.return_reason }}</strong>{% endif %}
+<span>Mode</span><span>{{ semester.get_mode_display }} — {% if semester.mode == "FIXED" %}mark lines you have confirmed as assignments{% else %}lines are your preferences; the scheduler allocates from approved pools{% endif %}</span></div>
+{% if not editable %}<p class="msg info">This submission is {{ sub.get_status_display|lower }} and is read-only.</p>{% endif %}
+<form method="post">{% csrf_token %}{{ formset.management_form }}
+<h2>Courses / subjects</h2><p><small>The official curriculum fixes session counts and durations; your numbers are proposals and cannot reduce required sessions.</small></p>
+{% if formset.non_form_errors %}<p class="err">{{ formset.non_form_errors|join:" " }}</p>{% endif %}
+<table><thead><tr><th scope="col">Course</th><th scope="col">Type</th><th scope="col">Section</th><th scope="col">Batch</th><th scope="col">Sessions / week</th><th scope="col">Minutes / session</th><th scope="col">Assignment</th>{% if editable %}<th scope="col">Remove</th>{% endif %}</tr></thead><tbody>
+{% for form in formset %}<tr>{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% for f in form.visible_fields %}{% if f.name != "DELETE" %}<td><label class="skip" for="{{ f.id_for_label }}">{{ f.label }}</label>{% if editable %}{{ f }}{% else %}{{ f.value|default:"" }}{% endif %}{% if f.errors %}<div class="err">{{ f.errors|join:" " }}</div>{% endif %}</td>{% endif %}{% endfor %}
+{% if editable %}<td>{% if form.instance.pk %}<label><input type="checkbox" name="{{ form.prefix }}-DELETE"> remove</label>{% endif %}</td>{% endif %}
+{% if form.non_field_errors %}<td class="err">{{ form.non_field_errors|join:" " }}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+{% if editable %}<p><small>Save the draft to get more empty rows.</small></p>{% endif %}
+<div class="card">{% include "timetable/_totals.html" %}</div>
+{% if review %}<details class="card"><summary>How your lines match the official curriculum</summary><ul>{% for row in review %}<li>{{ row.line.course.code }} {{ row.line.get_kind_display }}: {% for r in row.requirements %}{{ r }} — curriculum {{ r.sessions_per_week }} × {{ r.minutes_per_session }} min{% if not forloop.last %}; {% endif %}{% empty %}no matching requirement{% endfor %}{% for n in row.notes %}<div class="warn">{{ n }}</div>{% endfor %}</li>{% endfor %}</ul></details>{% endif %}
+<h2>Availability</h2><p><small>Tick the periods when you are <strong>not</strong> available.</small></p>
+<table class="avail"><thead><tr><th scope="col">Day</th>{% for p in periods %}<th scope="col">{{ p.label }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in grid %}<tr><th scope="row">{{ r.day }}</th>{% for c in r.cells %}<td><input type="checkbox" name="unavailable" value="{{ r.d }}-{{ c.p }}" id="u{{ r.d }}-{{ c.p }}" aria-label="Unavailable {{ r.day }} period {{ c.p }}" {% if c.off %}checked{% endif %} {% if not editable %}disabled{% endif %}></td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<h2>Workload request &amp; notes</h2>
+<p>{{ header.requested_minutes.label_tag }} {{ header.requested_minutes }} {% if header.requested_minutes.errors %}<span class="err">{{ header.requested_minutes.errors|join:" " }}</span>{% endif %}</p>
+<p>{{ header.notes.label_tag }}<br>{{ header.notes }}</p>
+{% if editable %}<p class="row"><button type="submit" name="save" class="secondary">Save draft</button> <button type="submit" name="submit">Submit for approval</button></p>{% endif %}
+</form>{% endblock %}

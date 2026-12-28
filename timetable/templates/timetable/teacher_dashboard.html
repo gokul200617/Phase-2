@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load tt %}{% block title %}My dashboard{% endblock %}{% block crumb %}My dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hello">Welcome back,</div>
+  <div class="name"><span>{{ faculty.name }}</span></div>
+  <p class="sub">Submit your courses and availability, track the review, and view your personal timetable once it is published.</p>
+  <div class="meta"><span>Official faculty ID <strong style="color:var(--s800)">{{ faculty.faculty_id }}</strong> <small>(read-only)</small></span><span>{% now "l, d F Y" %}</span></div>
+</section>
+{% with c=current %}
+<div class="stats">
+  <div class="stat"><div class="ic t-blue">{% include "timetable/_icon.html" with name="file" %}</div><div><div class="k">Submission</div><div class="v" style="font-size:18px">{% if c.submission %}{{ c.submission.get_status_display }}{% else %}Not started{% endif %}</div><div class="h">{{ c.semester.code|default:"—" }}</div></div></div>
+  <div class="stat"><div class="ic t-violet">{% include "timetable/_icon.html" with name="gauge" %}</div><div><div class="k">Policy limits</div><div class="v" style="font-size:18px">{% if c.policy %}{{ c.policy.min_minutes|minutes }} – {{ c.policy.max_minutes|minutes }}{% else %}Not set{% endif %}</div><div class="h">{% if c.policy.exact_minutes is not None and c.policy %}exact target {{ c.policy.exact_minutes|minutes }}{% else %}weekly, set by admin{% endif %}</div></div></div>
+  <div class="stat"><div class="ic t-green">{% include "timetable/_icon.html" with name="calendar" %}</div><div><div class="k">Sessions / week</div><div class="v">{{ c.sessions|length|default:0 }}</div><div class="h">{% if c.semester.published_run_id %}published timetable{% else %}not published yet{% endif %}</div></div></div>
+  <div class="stat"><div class="ic t-amber">{% include "timetable/_icon.html" with name="clock" %}</div><div><div class="k">Teaching time</div><div class="v" style="font-size:18px">{{ c.minutes|default:0|minutes }}</div><div class="h">{{ c.minutes|default:0 }} min scheduled</div></div></div>
+</div>
+<div class="cols">
+  <div>
+    <section class="card">
+      <div class="card-head"><div><h2>Upcoming classes</h2><div class="card-sub">From the published timetable</div></div>{% if c.semester.published_run_id %}<a class="more" href="{% url 'teacher_timetable' c.semester.id %}">View timetable →</a>{% endif %}</div>
+      <div class="list">{% for s in upcoming %}
+        <div class="row" style="justify-content:space-between"><div class="row"><div class="stat" style="border:0;padding:0;box-shadow:none"><div class="ic {% if s.kind == 'LAB' %}t-green{% elif s.kind == 'TUTORIAL' %}t-amber{% else %}t-blue{% endif %}" style="width:40px;height:40px;border-radius:12px">{% include "timetable/_icon.html" with name="book" size=17 %}</div></div>
+          <div><strong style="color:var(--s900)">{{ s.course_code }}</strong> <span class="muted">{{ s.get_kind_display }}</span><div class="card-sub">{{ s.target_label }} · {{ s.room.code }}</div></div></div>
+          <div style="text-align:right"><strong style="color:var(--s800)">{{ s.day|dayname }}</strong><div class="card-sub">{{ s.start_minute|hhmm }}–{{ s.end_minute|hhmm }}</div></div></div>
+      {% empty %}<div class="empty">No published classes yet.<br><small>Your sessions appear here once the administrator publishes the timetable.</small></div>{% endfor %}</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Semesters</h2><div class="card-sub">Your submissions and workload</div></div></div>
+      <div class="list">{% for r in rows %}
+        <div>
+          <div class="row" style="justify-content:space-between"><div><strong style="color:var(--s900)">{{ r.semester.code }}</strong><div class="card-sub">{{ r.semester.name }}</div></div>
+            {% if r.submission %}<span class="badge b-{{ r.submission.status }}">{{ r.submission.get_status_display }}</span>{% else %}<span class="badge">Not started</span>{% endif %}</div>
+          {% if r.submission.status == "RETURNED" %}<div class="msg warning" style="margin:10px 0 0">Returned: {{ r.submission.return_reason }}</div>{% endif %}
+          {% if r.policy %}<div style="display:grid;grid-template-columns:130px 1fr 90px;gap:12px;align-items:center;margin-top:10px"><span style="font-size:12.5px;color:var(--s600)">Scheduled vs max</span><div class="progress"><i style="width:{{ r.load_pct }}%"></i></div><strong style="text-align:right;font-size:12.5px">{{ r.minutes }} / {{ r.policy.max_minutes }} min</strong></div>{% endif %}
+          <div class="row" style="margin-top:10px"><a class="btn" href="{% url 'teacher_submission' r.semester.id %}">{% if r.submission and not r.submission.editable_by_teacher %}View submission{% else %}Edit submission{% endif %}</a>
+            {% if r.semester.published_run_id %}<a class="btn secondary" href="{% url 'teacher_timetable' r.semester.id %}">My timetable</a>{% endif %}</div>
+        </div>
+      {% empty %}<div class="empty">No semesters are open.</div>{% endfor %}</div>
+    </section>
+  </div>
+  <section class="card" style="align-self:start">
+    <div class="card-head"><div><h2>Quick links</h2><div class="card-sub">Jump to the pages you use most</div></div></div>
+    {% if c %}<div class="quick">
+      <a href="{% url 'teacher_submission' c.semester.id %}"><span class="ico">{% include "timetable/_icon.html" with name="file" %}</span><span>My submission<small class="muted">Courses &amp; availability</small></span></a>
+      <a href="{% url 'teacher_timetable' c.semester.id %}"><span class="ico">{% include "timetable/_icon.html" with name="calendar" %}</span><span>My timetable<small class="muted">Personal weekly view</small></span></a>
+      <a href="{% url 'tt_index' c.semester.id %}"><span class="ico">{% include "timetable/_icon.html" with name="grid" %}</span><span>Class &amp; room views<small class="muted">Sections, batches, labs</small></span></a>
+    </div>{% else %}<div class="empty">Nothing here yet.</div>{% endif %}
+  </section>
+</div>
+{% endwith %}
+{% endblock %}

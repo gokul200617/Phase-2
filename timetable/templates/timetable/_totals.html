@@ -1,0 +1,8 @@
+{% load tt %}<table><caption>Calculated weekly totals of the proposal</caption><thead><tr><th scope="col">Type</th><th scope="col">Sessions</th><th scope="col">Minutes</th><th scope="col">Hours</th></tr></thead><tbody>
+{% for k,n,m in totals.by_kind %}<tr><td>{{ k }}</td><td>{{ n }}</td><td>{{ m }}</td><td>{{ m|minutes }}</td></tr>{% endfor %}
+<tr><th scope="row">Total</th><th>{{ totals.total_sessions }}</th><th>{{ totals.total_minutes }}</th><th>{{ totals.total_minutes|minutes }}</th></tr></tbody></table>
+{% with p=totals.policy %}{% if p %}<p><strong>Official policy limits</strong> (set by the administrator, read-only{% if p.source_note %}; {{ p.source_note }}{% endif %}):
+minimum {{ p.min_minutes|minutes }} · maximum {{ p.max_minutes|minutes }}{% if p.exact_minutes is not None %} · <strong>exact target {{ p.exact_minutes|minutes }}</strong>{% endif %}
+{% if p.theory_max_minutes is not None %} · theory cap {{ p.theory_max_minutes|minutes }}{% endif %}{% if p.lab_max_minutes is not None %} · lab cap {{ p.lab_max_minutes|minutes }}{% endif %}{% if p.tutorial_max_minutes is not None %} · tutorial cap {{ p.tutorial_max_minutes|minutes }}{% endif %}
+{% if p.daily_max_minutes is not None %} · daily max {{ p.daily_max_minutes|minutes }}{% endif %}{% if p.other_commitment_minutes %} · other commitments {{ p.other_commitment_minutes|minutes }}{% endif %}</p>{% endif %}{% endwith %}
+{% for m in totals.messages %}<p class="warn">⚠ {{ m }}</p>{% endfor %}<p><small>{{ totals.note }}</small></p>

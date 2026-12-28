@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}{{ semester.code }}{% endblock %}{% block crumb %}Semester workspace{% endblock %}{% block crumbsub %}{{ semester.code }} · {{ semester.name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hello">{{ semester.code }}</div>
+  <div class="name">{{ semester.name }}</div>
+  <p class="sub">Mode: <strong>{{ semester.get_mode_display }}</strong> · {{ semester.get_credit_policy_display }}</p>
+  <div class="meta"><span>Soft-priority order: {{ semester.objective_order }}</span><span>Solver: {{ semester.solver_time_limit_s }} s · seed {{ semester.solver_seed }} · {% if semester.reproducible %}reproducible (1 worker){% else %}multi-worker{% endif %}</span></div>
+</section>
+<div class="stats">
+  <div class="stat"><div class="ic t-blue">{% include "timetable/_icon.html" with name="book" %}</div><div><div class="k">Requirements</div><div class="v">{{ semester.requirements.count }}</div><div class="h">curriculum entries</div></div></div>
+  <div class="stat"><div class="ic t-violet">{% include "timetable/_icon.html" with name="users" %}</div><div><div class="k">Faculty</div><div class="v">{{ rows|length }}</div><div class="h">with policy or submission</div></div></div>
+  <div class="stat"><div class="ic t-amber">{% include "timetable/_icon.html" with name="cpu" %}</div><div><div class="k">Generation runs</div><div class="v">{{ runs|length }}</div><div class="h">{% if active %}one in progress{% else %}none active{% endif %}</div></div></div>
+  <div class="stat"><div class="ic t-green">{% include "timetable/_icon.html" with name="calendar" %}</div><div><div class="k">Published</div><div class="v" style="font-size:18px">{% if semester.published_run_id %}Run #{{ semester.published_run_id }}{% else %}None yet{% endif %}</div><div class="h">{% if semester.published_run_id %}<a href="{% url 'tt_index' semester.id %}">view timetables</a>{% else %}publish a validated run{% endif %}</div></div></div>
+</div>
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><div><h2>Generate timetable</h2><div class="card-sub">Freezes approved inputs → preflight → CP-SAT → independent validation. Nothing is published automatically.</div></div></div>
+    {% if active %}<div class="msg info">Run <a href="{% url 'admin_run' active.id %}">#{{ active.id }}</a> is {{ active.get_status_display|lower }}. Only one active run per semester is allowed.</div>
+    {% else %}<form method="post" action="{% url 'admin_generate' semester.id %}" class="row">{% csrf_token %}<button type="submit" class="grad">{% include "timetable/_icon.html" with name="cpu" size=17 %}Generate timetable</button><a class="btn secondary" href="{% url 'admin_preflight' semester.id %}">Run preflight first</a></form>{% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Setup</h2><div class="card-sub">Master data for this semester</div></div></div>
+    <div class="quick">
+      <a href="/setup/timetable/semester/{{ semester.id }}/change/"><span class="ico">{% include "timetable/_icon.html" with name="settings" %}</span><span>Settings &amp; mode</span></a>
+      <a href="/setup/timetable/curriculumrequirement/?semester__id__exact={{ semester.id }}"><span class="ico">{% include "timetable/_icon.html" with name="book" %}</span><span>Curriculum</span></a>
+      <a href="/setup/timetable/workloadpolicy/?semester__id__exact={{ semester.id }}"><span class="ico">{% include "timetable/_icon.html" with name="gauge" %}</span><span>Workload policies</span></a>
+      <a href="{% url 'admin_audit' semester.id %}"><span class="ico">{% include "timetable/_icon.html" with name="history" %}</span><span>Audit history</span></a>
+    </div>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head"><div><h2>Teacher submissions</h2><div class="card-sub">Approve or return with a reason</div></div>
+    <form method="get" class="filters" style="margin:0"><label>Status<select name="status" onchange="this.form.submit()"><option value="">All</option>{% for v,l in statuses %}<option value="{{ v }}" {% if v == status_filter %}selected{% endif %}>{{ l }}</option>{% endfor %}<option value="NONE" {% if status_filter == "NONE" %}selected{% endif %}>Not started</option></select></label><noscript><button>Filter</button></noscript></form></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Faculty ID</th><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Reviewed by</th><th scope="col"></th></tr></thead><tbody>
+  {% for r in rows %}<tr><td><strong>{{ r.faculty.faculty_id }}</strong></td><td>{{ r.faculty.name }}</td>
+  <td>{% if r.sub %}<span class="badge b-{{ r.sub.status }}">{{ r.sub.get_status_display }}</span>{% else %}<span class="badge">Not started</span>{% endif %}</td>
+  <td>{% if r.sub.reviewed_by %}{{ r.sub.reviewed_by.username }} <small>{{ r.sub.reviewed_at|date:"Y-m-d H:i" }}</small>{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td style="text-align:right">{% if r.sub %}<a class="btn {% if r.sub.status != 'SUBMITTED' %}secondary{% endif %}" href="{% url 'admin_review' semester.id r.sub.id %}">{% if r.sub.status == "SUBMITTED" %}Review{% else %}View{% endif %}</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5"><div class="empty">No faculty match this filter.</div></td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card" id="runs">
+  <div class="card-head"><div><h2>Generation runs</h2><div class="card-sub">Each run is a separate version; publishing never overwrites history</div></div></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">Outcome</th><th scope="col">Validation</th><th scope="col">Generated by</th><th scope="col">Published</th></tr></thead><tbody>
+  {% for r in runs %}<tr><td><a href="{% url 'admin_run' r.id %}"><strong>#{{ r.id }}</strong></a> <small>{{ r.created_at|date:"Y-m-d H:i" }}</small></td><td><span class="badge b-{{ r.status }}">{{ r.get_status_display }}</span></td>
+  <td>{% if r.outcome %}<span class="badge b-{{ r.outcome }}">{{ r.get_outcome_display }}</span>{% endif %}</td>
+  <td>{% if r.validation_passed is True %}<span class="ok">✓ passed</span>{% elif r.validation_passed is False %}<span class="err">✗ failed</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td>{{ r.created_by.username }}</td><td>{% if r.id == semester.published_run_id %}<span class="badge b-APPROVED">current</span>{% elif r.published_at %}<small>previously ({{ r.published_by.username }})</small>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6"><div class="empty">No runs yet — click Generate timetable.</div></td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

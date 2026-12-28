@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block public %}
+<div class="auth">
+  <section class="auth-art" aria-hidden="true">
+    <div class="row"><div class="brand-mark">DT</div><div><div style="font-weight:700">Department Timetable</div><div style="font-size:12px;opacity:.8">Scheduling &amp; workload portal</div></div></div>
+    <div style="position:relative;z-index:1"><h1>One validated weekly timetable, every semester.</h1>
+      <p>Teachers submit availability and proposals, administrators approve, and the constraint solver builds a clash-free schedule that respects every workload limit.</p></div>
+    <div class="auth-feats">
+      <div>{% include "timetable/_icon.html" with name="check" %} Every hard rule re-checked by an independent validator</div>
+      <div>{% include "timetable/_icon.html" with name="gauge" %} Workload counted in exact minutes — never rounded</div>
+      <div>{% include "timetable/_icon.html" with name="calendar" %} Class, batch, faculty, room and lab views stay in sync</div>
+    </div>
+  </section>
+  <section class="auth-form"><div class="auth-card">
+    <h2>Welcome back</h2><p class="muted" style="margin:0 0 8px">Sign in with your department account.</p>
+    {% if form.errors %}<div class="msg error" role="alert">Username or password is incorrect. Both are case-sensitive.</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="field"><label for="id_username">Username</label><input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="{{ form.username.value|default:'' }}"></div>
+      <div class="field"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="grad">Sign in</button>
+    </form>
+    <p class="muted" style="font-size:12px;margin-top:18px">Local demo accounts: <code>demo_admin</code> or <code>demo_t01</code>…<code>demo_t12</code>, password <code>demo-pass-2026</code>.</p>
+  </div></section>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load tt %}{% block title %}Workload run #{{ run.id }}{% endblock %}{% block content %}
+<h1>Workload report — run #{{ run.id }} ({{ semester.code }})</h1><p class="noprint"><a href="{% url 'admin_run' run.id %}">← run #{{ run.id }}</a> · <button class="secondary" onclick="window.print()">Print</button></p>
+<p>Computed by the independent validator from the stored candidate records. Credit policy: {{ semester.get_credit_policy_display }}. Values are exact integer minutes (fractions shown only for weighted credit).</p>
+<form method="get" class="filters"><label>Filter by faculty ID or name<input name="q" value="{{ q }}"></label><button type="submit" class="secondary">Filter</button></form>
+<table><thead><tr><th scope="col">Faculty ID</th><th scope="col">Name</th><th scope="col">Sessions (T/L/Tu)</th><th scope="col">Theory</th><th scope="col">Lab</th><th scope="col">Tutorial</th><th scope="col">Other + fixed</th><th scope="col">Total (min)</th><th scope="col">Total</th><th scope="col">Policy min / max / exact</th><th scope="col">Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.faculty_id }}</td><td>{{ r.name }}</td>
+<td>{{ r.counts.ALL|default:0 }} ({{ r.counts.THEORY|default:0 }}/{{ r.counts.LAB|default:0 }}/{{ r.counts.TUTORIAL|default:0 }})</td>
+<td>{{ r.by_kind_x100.THEORY|x100 }}</td><td>{{ r.by_kind_x100.LAB|x100 }}</td><td>{{ r.by_kind_x100.TUTORIAL|x100 }}</td>
+<td>{{ r.other_minutes|add:r.fixed_commitment_minutes }} min</td><td>{{ r.total_x100|x100_int }}</td><td>{{ r.total_x100|x100 }}</td>
+<td>{% if r.policy %}{{ r.policy.min }} / {{ r.policy.max }} / {{ r.policy.exact|default_if_none:"—" }}{% else %}<span class="err">no policy</span>{% endif %}</td>
+<td>{% for v in r.violations %}<div class="err">{{ v }}</div>{% empty %}<span class="ok">within limits</span>{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="11" class="muted">No workload data (run has no candidate).</td></tr>{% endfor %}</tbody></table>{% endblock %}

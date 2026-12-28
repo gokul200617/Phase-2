@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load tt %}{% block title %}Review {{ sub.faculty.faculty_id }}{% endblock %}{% block content %}
+<h1>Submission review — {{ sub.faculty.faculty_id }} ({{ sub.faculty.name }})</h1>
+<p><a href="{% url 'admin_semester' semester.id %}">← {{ semester.code }}</a></p>
+<div class="card kv"><span>Status</span><span class="badge b-{{ sub.status }}">{{ sub.get_status_display }}</span>
+<span>Submitted</span><span>{{ sub.submitted_at|date:"Y-m-d H:i"|default:"—" }}</span>
+<span>Requested workload</span><span>{% if sub.requested_minutes %}{{ sub.requested_minutes }} min ({{ sub.requested_minutes|minutes }}){% else %}—{% endif %}</span>
+<span>Notes</span><span>{{ sub.notes|linebreaksbr|default:"—" }}</span>
+{% if sub.return_reason %}<span>Last return reason</span><span>{{ sub.return_reason }}</span>{% endif %}
+{% if sub.reviewed_by %}<span>Reviewed by</span><span>{{ sub.reviewed_by.username }} at {{ sub.reviewed_at|date:"Y-m-d H:i" }}</span>{% endif %}</div>
+<h2>Proposed teaching (curriculum governs counts and durations)</h2>
+<table><thead><tr><th scope="col">Course</th><th scope="col">Type</th><th scope="col">Group</th><th scope="col">Proposed</th><th scope="col">Intent</th><th scope="col">Matches curriculum requirement</th><th scope="col">Review notes</th></tr></thead><tbody>
+{% for row in review %}<tr><td>{{ row.line.course.code }} {{ row.line.course.title }}</td><td>{{ row.line.get_kind_display }}</td>
+<td>{% if row.line.batch %}{{ row.line.batch }}{% elif row.line.section %}{{ row.line.section }}{% else %}<span class="muted">not specified</span>{% endif %}</td>
+<td>{{ row.line.proposed_sessions }} × {{ row.line.minutes_per_session }} min</td><td>{{ row.line.get_intent_display }}</td>
+<td>{% for r in row.requirements %}{{ r }} ({{ r.sessions_per_week }} × {{ r.minutes_per_session }} min)<br>{% empty %}<span class="err">none</span>{% endfor %}</td>
+<td>{% for n in row.notes %}<div class="warn">{{ n }}</div>{% empty %}<span class="ok">OK</span>{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No lines.</td></tr>{% endfor %}</tbody></table>
+<div class="card">{% include "timetable/_totals.html" %}</div>
+<h2>Availability (✗ = unavailable)</h2>
+<table class="avail"><thead><tr><th scope="col">Day</th>{% for p in periods %}<th scope="col">{{ p.label }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in grid %}<tr><th scope="row">{{ r.day }}</th>{% for off in r.cells %}<td>{% if off %}<span class="err" aria-label="unavailable">✗</span>{% else %}<span class="muted" aria-label="available">·</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+{% if sub.status == "SUBMITTED" %}<h2>Decision</h2><div class="card row">
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve"><p>Approving records you as approver. In <strong>{{ semester.get_mode_display }}</strong> mode, matched lines become {% if semester.mode == "FIXED" %}approved teaching assignments{% else %}approved eligibility-pool entries{% endif %}; the approved availability is used by the generator.</p><button type="submit">Approve</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="return"><p>{{ form.reason.label_tag }}<br>{{ form.reason }}</p>{% if form.reason.errors %}<p class="err">{{ form.reason.errors|join:" " }}</p>{% endif %}<button class="danger" type="submit">Return to teacher</button></form></div>{% endif %}
+{% endblock %}

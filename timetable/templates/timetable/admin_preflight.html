@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Preflight {{ semester.code }}{% endblock %}{% block content %}
+<h1>Preflight — {{ semester.code }}</h1><p><a href="{% url 'admin_semester' semester.id %}">← {{ semester.code }}</a></p>
+<div class="card"><p>{{ n_req }} approved requirements → {{ n_sessions }} session instances. Current approved-input hash <code>{{ hash|slice:":16" }}…</code></p>
+{% if result.ok %}<p class="ok"><strong>No blocking errors.</strong> Generation can start.</p>{% else %}<p class="err"><strong>{{ result.errors|length }} blocking error(s).</strong> Fix these before generating.</p>{% endif %}</div>
+{% if result.errors %}<h2>Errors</h2><table><thead><tr><th scope="col">Code</th><th scope="col">Problem</th></tr></thead><tbody>{% for e in result.errors %}<tr><td><code>{{ e.code }}</code></td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if result.warnings %}<h2>Warnings</h2><table><tbody>{% for e in result.warnings %}<tr><td><code>{{ e.code }}</code></td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endblock %}

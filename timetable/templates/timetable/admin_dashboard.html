@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load tt %}{% block title %}Admin dashboard{% endblock %}{% block crumb %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hello">Welcome back,</div>
+  <div class="name"><span>{{ display_name }}</span></div>
+  <p class="sub">Approve teacher inputs, generate a validated weekly timetable with one click, review the workload report and publish when you are ready.</p>
+  <div class="meta"><span>{% now "l, d F Y" %}</span><span class="quote">“Clash-free schedules. Fair, exact workloads.”</span></div>
+</section>
+<div class="stats">
+  <div class="stat"><div class="ic t-blue">{% include "timetable/_icon.html" with name="layers" %}</div><div><div class="k">Semesters</div><div class="v">{{ stats.semesters }}</div><div class="h">{{ stats.sessions }} session instances / week</div></div></div>
+  <div class="stat"><div class="ic t-violet">{% include "timetable/_icon.html" with name="users" %}</div><div><div class="k">Active faculty</div><div class="v">{{ stats.faculty }}</div><div class="h">with official IDs</div></div></div>
+  <div class="stat"><div class="ic t-amber">{% include "timetable/_icon.html" with name="file" %}</div><div><div class="k">Awaiting review</div><div class="v">{{ stats.awaiting }}</div><div class="h">teacher submissions</div></div></div>
+  <div class="stat"><div class="ic t-green">{% include "timetable/_icon.html" with name="check" %}</div><div><div class="k">Published</div><div class="v">{{ stats.published }}</div><div class="h">semester timetables</div></div></div>
+</div>
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><div><h2>Semesters</h2><div class="card-sub">Submission progress and latest generation run</div></div><a class="more" href="/setup/timetable/semester/">Manage →</a></div>
+    {% if not sems %}<div class="empty">No semesters yet. Create one in <a href="/setup/timetable/semester/add/">Setup</a>, or run <code>python manage.py seed_demo</code>.</div>{% endif %}
+    <div class="list">{% for r in sems %}
+      <div>
+        <div class="row" style="justify-content:space-between">
+          <div><a href="{% url 'admin_semester' r.semester.id %}" style="font-weight:700;color:var(--s900)">{{ r.semester.code }}</a>{% if r.semester.is_demo %} <span class="badge">synthetic demo</span>{% endif %}
+            <div class="card-sub">{{ r.semester.name }} · {{ r.semester.get_mode_display }}</div></div>
+          <div class="row">{% if r.last_run %}<a href="{% url 'admin_run' r.last_run.id %}" class="badge b-{{ r.last_run.status }}">Run #{{ r.last_run.id }} · {{ r.last_run.get_status_display }}</a>{% if r.last_run.outcome %}<span class="badge b-{{ r.last_run.outcome }}">{{ r.last_run.get_outcome_display }}</span>{% endif %}{% else %}<span class="badge">no runs yet</span>{% endif %}
+            {% if r.semester.published_run_id %}<a class="badge b-APPROVED" href="{% url 'tt_index' r.semester.id %}">Published #{{ r.semester.published_run_id }}</a>{% endif %}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:150px 1fr 44px;gap:12px;align-items:center;margin-top:10px">
+          <span style="font-size:12.5px;color:var(--s600)">Approved submissions</span>
+          <div class="progress"><i style="width:{{ r.approved_pct }}%"></i></div>
+          <strong style="text-align:right;font-size:13px">{{ r.approved }}/{{ r.faculty_total }}</strong>
+        </div>
+        <div class="row" style="margin-top:10px"><a class="btn" href="{% url 'admin_semester' r.semester.id %}">Open workspace</a><a class="btn secondary" href="{% url 'admin_preflight' r.semester.id %}">Preflight</a><a class="btn secondary" href="{% url 'tt_index' r.semester.id %}">Timetables</a></div>
+      </div>{% endfor %}</div>
+  </section>
+  <div>
+    <section class="card">
+      <div class="card-head"><div><h2>Awaiting review</h2><div class="card-sub">Submitted by teachers</div></div></div>
+      <div class="list">{% for s in awaiting %}
+        <div class="row" style="justify-content:space-between"><div><strong style="color:var(--s900)">{{ s.faculty.faculty_id }}</strong><div class="card-sub">{{ s.faculty.name }} · {{ s.semester.code }}</div></div>
+          <a class="btn secondary" href="{% url 'admin_review' s.semester.id s.id %}">Review</a></div>
+      {% empty %}<div class="empty">Nothing waiting — all submissions are reviewed.</div>{% endfor %}</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Recent activity</h2><div class="card-sub">Audit trail</div></div></div>
+      <div class="list">{% for e in recent %}
+        <div><div class="row" style="justify-content:space-between"><code>{{ e.action }}</code><small>{{ e.created_at|date:"d M, H:i" }}</small></div>
+          <div class="card-sub">{{ e.actor.username|default:"system" }}{% if e.semester %} · {{ e.semester.code }}{% endif %} — {{ e.detail|truncatechars:80 }}</div></div>
+      {% empty %}<div class="empty">No activity yet.</div>{% endfor %}</div>
+    </section>
+  </div>
+</div>
+{% endblock %}

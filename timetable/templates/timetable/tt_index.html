@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Timetables {{ semester.code }}{% endblock %}{% block content %}
+<h1>Timetables — {{ semester.code }}{% if preview %} <span class="badge b-RUNNING">candidate preview, run #{{ run.id }} (not published)</span>{% endif %}</h1>
+{% if not run %}<div class="card">No timetable has been published for this semester yet.</div>{% else %}
+<p>Showing {% if preview %}candidate run #{{ run.id }}{% else %}the published version (run #{{ run.id }}){% endif %}. All views read the same scheduled-session records.</p>
+<form method="get" class="filters">{% if preview %}<input type="hidden" name="run" value="{{ run.id }}">{% endif %}
+<label for="r">Class / batch / faculty ID / room / lab<select id="r" name="r">
+<optgroup label="Class / section">{% for v,l in opts.section %}<option value="section:{{ v }}">{{ l }}</option>{% endfor %}</optgroup>
+<optgroup label="Batch">{% for v,l in opts.batch %}<option value="batch:{{ v }}">{{ l }}</option>{% endfor %}</optgroup>
+<optgroup label="Faculty ID">{% for v,l in opts.faculty %}<option value="faculty:{{ v }}">{{ l }}</option>{% endfor %}</optgroup>
+<optgroup label="Classroom / room">{% for v,l in opts.room %}<option value="room:{{ v }}">{{ l }}</option>{% endfor %}</optgroup>
+<optgroup label="Lab">{% for v,l in opts.lab %}<option value="lab:{{ v }}">{{ l }}</option>{% endfor %}</optgroup>
+</select></label><button type="submit">Show</button></form>
+<div class="card"><strong>Sections:</strong> {% for v,l in opts.section %}<a href="/timetable/{{ semester.id }}/section/{{ v }}/{% if preview %}?run={{ run.id }}{% endif %}">{{ l }}</a> {% endfor %}<br>
+<strong>Batches:</strong> {% for v,l in opts.batch %}<a href="/timetable/{{ semester.id }}/batch/{{ v }}/{% if preview %}?run={{ run.id }}{% endif %}">{{ l }}</a> {% endfor %}<br>
+<strong>Faculty:</strong> {% for v,l in opts.faculty %}<a href="/timetable/{{ semester.id }}/faculty/{{ v }}/{% if preview %}?run={{ run.id }}{% endif %}">{{ l }}</a> {% endfor %}<br>
+<strong>Rooms:</strong> {% for v,l in opts.room %}<a href="/timetable/{{ semester.id }}/room/{{ v }}/{% if preview %}?run={{ run.id }}{% endif %}">{{ l }}</a> {% endfor %}<br>
+<strong>Labs:</strong> {% for v,l in opts.lab %}<a href="/timetable/{{ semester.id }}/lab/{{ v }}/{% if preview %}?run={{ run.id }}{% endif %}">{{ l }}</a> {% endfor %}</div>{% endif %}
+{% endblock %}

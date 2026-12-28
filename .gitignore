@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+/staticfiles/
+
+# Historical workbooks contain real faculty data - keep local
+*.xlsx
